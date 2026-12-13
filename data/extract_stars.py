@@ -47,8 +47,9 @@ def bv_to_index(bv):
     return 7
 
 
-def equatorial_to_xyz(ra_deg, dec_deg):
-    ra = math.radians(ra_deg)
+def equatorial_to_xyz(ra_hours, dec_deg):
+    # HYG 的 ra 列单位是小时（0-24h），先 ×15 转成度，再转弧度
+    ra = math.radians(ra_hours * 15.0)
     dec = math.radians(dec_deg)
     cd = math.cos(dec)
     return (cd * math.cos(ra), math.sin(dec), cd * math.sin(ra))
