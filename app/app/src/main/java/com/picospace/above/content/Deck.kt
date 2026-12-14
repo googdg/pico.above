@@ -40,6 +40,7 @@ private val ice = Color(0xffb6ddff)
     var muted by remember{mutableStateOf(false)}
     var time by remember{mutableIntStateOf(-1)}
     var paused by remember{mutableStateOf(false)}
+    var why by remember{mutableStateOf(false)}
     LaunchedEffect(Unit){
         if(assets.list("")?.contains("showcase.txt")==true){
             delay(4500)
@@ -87,16 +88,35 @@ private val ice = Color(0xffb6ddff)
                 chip("返回宇宙"){clock.floatValue=-1f;time=-1;close()}
             }
             if(time>=0){
-                label("参商不相见     /     ${time/10} s",26,gold)
-                Canvas(Modifier.fillMaxWidth().height(4.dp)){
+                label(if(why)"参商不相见 · 为什么" else "参商不相见     /     ${time/10} s",26,gold)
+                if(!why)Canvas(Modifier.fillMaxWidth().height(4.dp)){
                     drawRect(ice.copy(alpha=.2f))
                     drawRect(gold,size=androidx.compose.ui.geometry.Size(size.width*time/300f,size.height))
                 }
-                label(when(time){in 0..79->"金色的天蝎从地平线下探出尾钩。";in 80..199->"传说天蝎蜇死了猎人俄里翁，宙斯把他们送上天空。";in 200..299->"天蝎升起，猎户西沉。人生不相见，动如参与商。";else->"心宿二与猎户腰带的赤经相差约 11 小时，过中天的时间几乎相隔半天。"})
+                if(why){
+                    label("中国人把同一对星讲成两个不和的兄弟 —— 参与商，「人生不相见，动如参与商」。心宿二就是「商星」。",17,ice)
+                    label("巴比伦人更早，管这只蝎子叫 GIR.TAB，管猎户那一片叫「天牧人」。",17,ice)
+                    label("天蝎座与猎户座在天球上几乎相对，一升一落是真实的天文事实。",17,ice)
+                    label("同一片星空，三层故事，谁也没骗你。",20,gold)
+                }else{
+                    label(when(time){
+                        in 0..49->"夏天抬头，南边低空有只大蝎子 —— 天蝎座。";
+                        in 50..99->"希腊人说，就是它蜇死了猎人俄里翁。";
+                        in 100..149->"后来宙斯把猎人和蝎子都放上了天，";
+                        in 150..199->"却把它们放在天球的两头：";
+                        in 200..249->"天蝎升起，猎户就落下；猎户升起，天蝎就沉进地底。";
+                        else->"这场架，打了几千年，谁也没再见着谁。";
+                    })
+                }
                 Row(horizontalArrangement=Arrangement.spacedBy(12.dp)){
-                    chip("返回天蝎座"){paused=false;time=-1}
-                    if(time<300)chip(if(paused)"继续" else "暂停"){paused=!paused}
-                    if(time==300)chip("再看一次",true){time=0}
+                    if(why){
+                        chip("返回剧场"){why=false}
+                    }else{
+                        chip("返回天蝎座"){paused=false;time=-1}
+                        if(time<300)chip(if(paused)"继续" else "暂停"){paused=!paused}
+                        if(time==300)chip("再看一次",true){time=0}
+                        chip("为什么",true){why=true}
+                    }
                 }
             } else {
                 Row(horizontalArrangement=Arrangement.spacedBy(24.dp)){
