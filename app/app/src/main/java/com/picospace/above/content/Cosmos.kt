@@ -23,7 +23,7 @@ private class Cloud(val id:String,val color:Color4){
         mesh.add(Instance(id+n++,Transform(Vector3(x.toFloat(),y.toFloat(),z.toFloat()),
             EulerAngles(0f,0f,0f),Vector3(s,s,s))))
     }
-    fun entity()=ModelEntity(MeshResource.createSphere(.002f),
+    fun entity()=ModelEntity(MeshResource.createBox(Vector3(.004f,.004f,.004f)),
         UnlitMaterial.create().apply{setBaseColor(color)}).also{
         it.components[ModelComponent::class.java]!!.meshInstances=mesh
     }
