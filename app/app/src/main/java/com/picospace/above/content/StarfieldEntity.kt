@@ -48,9 +48,10 @@ object StarfieldBuilder {
             val resource = MeshInstancesResource.create("stars_$idx")
             instances.forEach { resource.add(it) }
 
+            // 无光照球体：从任意角度看都是正圆光点（直径 1m，实例缩放 0.4-0.8 定大小）
             val base =
                 ModelEntity(
-                    MeshResource.createBox(Vector3(1f, 1f, 1f)),
+                    MeshResource.createSphere(0.5f),
                     UnlitMaterial.create().apply {
                         setBaseColor(Color4(color.r, color.g, color.b, 1f))
                     },
