@@ -46,14 +46,22 @@ private val ice = Color(0xffb6ddff)
             time=0
         }
     }
-    val music=remember{MediaPlayer().apply{
-        assets.openFd("audio/bgm-starfield-roaming.m4a").use{setDataSource(it.fileDescriptor,it.startOffset,it.length)}
-        isLooping=true
-        setVolume(.22f,.22f)
-        prepare()
-        start()
-    }}
-    DisposableEffect(Unit){onDispose{music.release()}}
+    val music=remember{MediaPlayer()}
+    DisposableEffect(Unit){
+        val fd=assets.openFd("audio/bgm-starfield-roaming.m4a")
+        runCatching{
+            music.setDataSource(fd.fileDescriptor,fd.startOffset,fd.length)
+            music.isLooping=true
+            music.prepare()
+            music.start()
+        }
+        AudioMixer.attach(music)
+        onDispose{
+            AudioMixer.detach(music)
+            runCatching{music.release()}
+            runCatching{fd.close()}
+        }
+    }
     LaunchedEffect(time in 0..299,paused,time<0){
         if(time<0) {clock.floatValue=-1f;return@LaunchedEffect}
         if(paused)return@LaunchedEffect

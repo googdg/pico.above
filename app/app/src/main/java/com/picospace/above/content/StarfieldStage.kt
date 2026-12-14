@@ -15,6 +15,10 @@ import kotlin.math.*
 @Composable fun StarfieldStage(){
     val context=LocalContext.current
     val assets=context.assets
+    val prefs=remember{context.getSharedPreferences("above_guide",android.content.Context.MODE_PRIVATE)}
+    var guideActive by remember{mutableStateOf(!prefs.getBoolean("done",false))}
+    var guideStep by remember{mutableIntStateOf(0)}
+    val guideVoice=remember{GuideVoice(assets)}
     val commands=remember{kotlinx.coroutines.channels.Channel<String>(32)}
     DisposableEffect(context){
         val receiver=object:android.content.BroadcastReceiver(){
@@ -102,16 +106,50 @@ import kotlin.math.*
             }
         }finally{hands?.stop()}
     }
+    fun skipGuide(){
+        guideVoice.stop()
+        guideActive=false
+        guideStep=-1
+        prefs.edit().putBoolean("done",true).apply()
+    }
+    LaunchedEffect(guideActive){
+        if(!guideActive)return@LaunchedEffect
+        delay(2500)
+        for(i in 0 until guideVoice.stepCount){
+            guideStep=i
+            guideVoice.play(i)
+            val t0=android.os.SystemClock.elapsedRealtime()
+            while(!guideVoice.isDone() && android.os.SystemClock.elapsedRealtime()-t0<30000){
+                if(menu)guideVoice.pause() else if(guideVoice.isPaused())guideVoice.resume()
+                delay(100)
+            }
+            if(!guideActive)break
+            delay(350)
+        }
+        if(guideActive){
+            guideActive=false
+            guideStep=-1
+            prefs.edit().putBoolean("done",true).apply()
+        }
+    }
     val t=clock.floatValue
     val zoom=level
     val angle=yaw
     val open=menu
     SpatialView(modifier=Modifier.fillMaxSize(),
-        attachments={AttachmentPanel("deck"){Deck(clock){menu=false}}},
+        attachments={
+            AttachmentPanel("deck"){Deck(clock){menu=false}}
+            AttachmentPanel("guide"){GuideOverlay(guideStep,guideVoice.stepCount){skipGuide()}}
+        },
         initial={content,panels->
             panels.entity("deck")?.let{
                 it.enabled=false
                 it.components[TransformComponent::class.java]?.position=Vector3(0f,1.49f,-1.04f)
+                content.addEntity(it)
+            }
+            panels.entity("guide")?.let{
+                it.enabled=false
+                it.components[TransformComponent::class.java]?.position=Vector3(0f,1.32f,-1.35f)
                 content.addEntity(it)
             }
             stars.forEach{
@@ -125,6 +163,7 @@ import kotlin.math.*
         },
         update={_,panels->
             panels.entity("deck")?.enabled=open
+            panels.entity("guide")?.enabled=guideActive && !open
             stars.forEach{
                 it.components[TransformComponent::class.java]?.quaternion=com.pico.spatial.core.math.Quat(Vector3(0f,1f,0f),angle)
             }
