@@ -19,18 +19,26 @@ fun StarfieldStage() {
             val starBases = StarfieldBuilder.build(catalog)
 
             val linesJson = context.assets.open("stars/constellation_lines.json").bufferedReader().use { it.readText() }
-            val segments = parseConstellationLines(linesJson)
-            val constellationEntity = ConstellationBuilder.build(segments)
+            val constellationEntity = ConstellationBuilder.build(parseConstellationLines(linesJson))
 
-            starBases to constellationEntity
+            val boundJson = context.assets.open("stars/boundary_lines.json").bufferedReader().use { it.readText() }
+            val boundaryEntity = BoundaryBuilder.build(parseConstellationLines(boundJson))
+
+            SceneEntities(starBases, constellationEntity, boundaryEntity)
         }
 
     SpatialView(
         modifier = Modifier.fillMaxSize(),
         initial = { content, _ ->
-            val (starBases, constellationEntity) = scene
-            content.addEntity(constellationEntity)
-            starBases.forEach { content.addEntity(it) }
+            content.addEntity(scene.boundary)
+            content.addEntity(scene.constellation)
+            scene.stars.forEach { content.addEntity(it) }
         },
     )
 }
+
+private data class SceneEntities(
+    val stars: List<ModelEntity>,
+    val constellation: ModelEntity,
+    val boundary: ModelEntity,
+)
