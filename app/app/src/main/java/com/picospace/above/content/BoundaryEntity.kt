@@ -16,7 +16,7 @@ import com.pico.spatial.core.math.Vector3
  */
 object BoundaryBuilder {
 
-    private const val THICKNESS = 0.05f // 边界线更细（米）
+    private const val THICKNESS = 0.014f // 边界线更细（米）
 
     fun build(segments: List<LineSegment>): ModelEntity {
         val instances = mutableListOf<Instance>()

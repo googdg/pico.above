@@ -16,7 +16,7 @@ import com.pico.spatial.core.math.Vector3
  */
 object ConstellationBuilder {
 
-    private const val THICKNESS = 0.10f // 连线粗细（米）
+    private const val THICKNESS = 0.025f // 连线粗细（米）
 
     fun build(segments: List<LineSegment>): ModelEntity {
         val instances = mutableListOf<Instance>()
@@ -39,7 +39,7 @@ object ConstellationBuilder {
             ModelEntity(
                 MeshResource.createBox(Vector3(1f, 1f, 1f)),
                 UnlitMaterial.create().apply {
-                    setBaseColor(Color4(0.42f, 0.62f, 0.9f, 1f))
+                    setBaseColor(Color4(0.22f, 0.39f, 0.63f, 1f))
                 },
             )
         base.components[ModelComponent::class.java]!!.meshInstances = resource

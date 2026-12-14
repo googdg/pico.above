@@ -9,7 +9,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.picospace.above"
+        applicationId = "com.picospace.above.explorer"
         minSdk = 35
         targetSdk = 35
         versionCode = 1
@@ -20,6 +20,7 @@ android {
     }
 
     buildTypes {
+        debug { applicationIdSuffix = ".orbit" }
         release {
             isMinifyEnabled = false
             proguardFiles(
